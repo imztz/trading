@@ -8,8 +8,8 @@ import logging
 
 from sqlalchemy import text
 
-from backend.app.core.data.akshare_client import AKShareClient
-from backend.app.db.connection import async_engine, init_db
+from app.core.data.akshare_client import AKShareClient
+from app.db.connection import async_engine, init_db
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -21,7 +21,7 @@ async def create_database():
     from sqlalchemy.ext.asyncio import create_async_engine
 
     # 从配置中提取连接信息
-    from backend.app.config import settings
+    from app.config import settings
 
     # 构造连接到 postgres 数据库的 URL
     db_url = settings.async_database_url
@@ -56,8 +56,8 @@ async def import_stock_list():
     """导入股票列表"""
     from sqlalchemy import select
 
-    from backend.app.db.connection import AsyncSessionLocal
-    from backend.app.models.stock import Stock
+    from app.db.connection import AsyncSessionLocal
+    from app.models.stock import Stock
 
     logger.info("Importing stock list...")
 

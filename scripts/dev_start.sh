@@ -12,6 +12,10 @@ echo "================================"
 if [ -f .env.dev ]; then
     echo "加载 .env.dev 到 .env"
     cp .env.dev .env
+    # 将 .env 导出为当前 shell 环境变量，供 backend 目录下的 alembic 使用
+    set -a
+    source .env
+    set +a
 else
     echo "⚠️  .env.dev 不存在，请复制 .env.example 创建"
     exit 1
@@ -48,13 +52,13 @@ fi
 # 数据库迁移
 echo ""
 echo "执行数据库迁移..."
-alembic upgrade head
+(cd backend && ../venv/bin/alembic upgrade head)
 
 # 初始化基础数据（如果脚本存在）
 if [ -f scripts/init_db.py ]; then
     echo ""
     echo "初始化基础数据..."
-    python scripts/init_db.py
+    PYTHONPATH=backend venv/bin/python scripts/init_db.py
 fi
 
 echo ""
@@ -64,4 +68,4 @@ echo "API 地址: http://localhost:8000"
 echo "文档地址: http://localhost:8000/docs"
 echo "================================"
 
-venv/bin/uvicorn backend.app.main:app --reload --host 0.0.0.0 --port 8000
+PYTHONPATH=backend venv/bin/uvicorn backend.app.main:app --reload --host 0.0.0.0 --port 8000
