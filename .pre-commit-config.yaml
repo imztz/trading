@@ -1,0 +1,60 @@
+# 本地 Git 提交前自动检查配置
+# 安装: make install-dev
+# 卸载: pre-commit uninstall
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: check-added-large-files
+        args: ["--maxkb=1000"]
+
+  - repo: https://github.com/psf/black
+    rev: 23.11.0
+    hooks:
+      - id: black
+        language_version: python3.11
+        args: ["--config=pyproject.toml"]
+        exclude: ^(scripts|docs|venv|\.venv)/
+
+  - repo: https://github.com/pycqa/isort
+    rev: 5.12.0
+    hooks:
+      - id: isort
+        args: ["--settings-path=pyproject.toml"]
+        exclude: ^(scripts|docs|venv|\.venv)/
+
+  - repo: https://github.com/pycqa/flake8
+    rev: 6.1.0
+    hooks:
+      - id: flake8
+        args: ["--max-line-length=100", "--extend-ignore=E203,W503"]
+        exclude: ^(scripts|docs|venv|\.venv|backend/tests)/
+
+  # 使用本地 venv 中的 mypy，确保能解析项目依赖
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy
+        entry: venv/bin/mypy backend/ --config-file=pyproject.toml
+        language: system
+        types: [python]
+        pass_filenames: false
+        always_run: true
+
+  # push 前跑测试（pre-commit 阶段不测，避免每次 commit 太慢）
+  - repo: local
+    hooks:
+      - id: pytest
+        name: pytest
+        entry: venv/bin/pytest backend/tests -q
+        language: system
+        types: [python]
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]

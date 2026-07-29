@@ -1,0 +1,54 @@
+【股票晨报】{{ report_date }} {{ weekday }}
+==================================================
+
+{% for stock in stocks %}
+📌 {{ stock.name }} ({{ stock.code }})
+--------------------------------------------------
+
+📈 昨日行情
+   收盘价：{{ "%.2f"|format(stock.close_price) }} ({{ "+%.2f"|format(stock.change_percent) if stock.change_percent >= 0 else "%.2f"|format(stock.change_percent) }}%)
+   开盘价：{{ "%.2f"|format(stock.open_price) }}
+   最高价：{{ "%.2f"|format(stock.high_price) }}
+   最低价：{{ "%.2f"|format(stock.low_price) }}
+   成交量：{{ "%.2f"|format(stock.volume / 10000) }}万手
+   成交额：{{ "%.2f"|format(stock.amount / 100000000) }}亿
+
+📊 技术指标
+   MACD：{{ stock.indicators.macd.signal }}
+   KDJ：K={{ "%.1f"|format(stock.indicators.kdj.k) }}, D={{ "%.1f"|format(stock.indicators.kdj.d) }}
+   RSI：{{ "%.1f"|format(stock.indicators.rsi.rsi6) }}
+
+{% if stock.ai_analysis %}
+🤖 AI分析
+   {{ stock.ai_analysis.summary }}
+
+💡 操作建议：{{ stock.ai_analysis.suggestion }}
+
+{% if stock.ai_analysis.key_levels %}
+   支撑位：{{ stock.ai_analysis.key_levels.support }}
+   压力位：{{ stock.ai_analysis.key_levels.resistance }}
+{% endif %}
+
+⚠️ 风险提示：{{ stock.ai_analysis.risk_warning }}
+{% endif %}
+
+{% if stock.news and stock.news|length > 0 %}
+📰 相关新闻
+{% for news in stock.news %}
+   {{ loop.index }}. [{{ news.source }}] {{ news.title }}
+{% endfor %}
+{% endif %}
+
+{% if stock.today_open %}
+🌅 今日开盘
+   开盘价：{{ "%.2f"|format(stock.today_open.open) }}
+   当前价：{{ "%.2f"|format(stock.today_open.current) }} ({{ "+%.2f"|format(stock.today_open.change) if stock.today_open.change >= 0 else "%.2f"|format(stock.today_open.change) }}%)
+{% endif %}
+
+{% endfor %}
+
+==================================================
+此为AI自动生成分析，仅供参考，不构成投资建议。
+股市有风险，投资需谨慎。
+
+股票数据分析平台

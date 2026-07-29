@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>股票晨报 - {{ report_date }}</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: #ffffff;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #e8e8e8;
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+        .header h1 {
+            color: #1890ff;
+            margin: 0 0 10px 0;
+            font-size: 24px;
+        }
+        .header .date {
+            color: #666;
+            font-size: 14px;
+        }
+        .stock-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #fafafa;
+            border-radius: 6px;
+            border-left: 4px solid #1890ff;
+        }
+        .stock-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #262626;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        .stock-code {
+            color: #666;
+            font-weight: normal;
+            margin-left: 10px;
+            font-size: 14px;
+        }
+        .price-change {
+            margin-left: auto;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .price-up { color: #f5222d; }
+        .price-down { color: #52c41a; }
+        .section-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #1890ff;
+            margin: 15px 0 10px 0;
+            display: flex;
+            align-items: center;
+        }
+        .section-title::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 14px;
+            background-color: #1890ff;
+            margin-right: 8px;
+            border-radius: 2px;
+        }
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .data-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .data-label {
+            color: #666;
+            font-size: 13px;
+        }
+        .data-value {
+            font-weight: 500;
+            font-size: 13px;
+        }
+        .indicators {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .indicator-item {
+            text-align: center;
+            padding: 10px;
+            background-color: #fff;
+            border-radius: 4px;
+        }
+        .indicator-name {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .indicator-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: #262626;
+        }
+        .indicator-signal {
+            font-size: 11px;
+            margin-top: 3px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            display: inline-block;
+        }
+        .signal-buy { background-color: #fff1f0; color: #f5222d; }
+        .signal-sell { background-color: #f6ffed; color: #52c41a; }
+        .signal-neutral { background-color: #f0f0f0; color: #666; }
+        .ai-summary {
+            background-color: #e6f7ff;
+            border: 1px solid #91d5ff;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .ai-summary h4 {
+            margin: 0 0 10px 0;
+            color: #096dd9;
+            font-size: 14px;
+        }
+        .ai-summary p {
+            margin: 5px 0;
+            font-size: 13px;
+            color: #333;
+        }
+        .suggestion {
+            background-color: #f6ffed;
+            border: 1px solid #b7eb8f;
+            border-radius: 6px;
+            padding: 12px 15px;
+            margin: 10px 0;
+            font-weight: 500;
+            color: #389e0d;
+        }
+        .risk-warning {
+            background-color: #fffbe6;
+            border: 1px solid #ffe58f;
+            border-radius: 6px;
+            padding: 12px 15px;
+            margin: 10px 0;
+            color: #d48806;
+            font-size: 13px;
+        }
+        .news-list {
+            margin: 10px 0;
+        }
+        .news-item {
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 13px;
+        }
+        .news-item:last-child {
+            border-bottom: none;
+        }
+        .news-title {
+            color: #262626;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 5px;
+        }
+        .news-source {
+            color: #999;
+            font-size: 11px;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e8e8e8;
+            color: #999;
+            font-size: 12px;
+        }
+        .disclaimer {
+            background-color: #f5f5f5;
+            border-radius: 4px;
+            padding: 10px;
+            margin-top: 15px;
+            font-size: 11px;
+            color: #666;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📈 股票晨报</h1>
+            <div class="date">{{ report_date }} {{ weekday }}</div>
+        </div>
+
+        {% for stock in stocks %}
+        <div class="stock-section">
+            <div class="stock-title">
+                {{ stock.name }}
+                <span class="stock-code">{{ stock.code }}</span>
+                <span class="price-change {% if stock.change_percent >= 0 %}price-up{% else %}price-down{% endif %}">
+                    {{ "%.2f"|format(stock.close_price) }}
+                    ({{ "+%.2f"|format(stock.change_percent) if stock.change_percent >= 0 else "%.2f"|format(stock.change_percent) }}%)
+                </span>
+            </div>
+
+            <!-- 昨日行情 -->
+            <div class="section-title">昨日行情</div>
+            <div class="data-grid">
+                <div class="data-item">
+                    <span class="data-label">开盘价</span>
+                    <span class="data-value">{{ "%.2f"|format(stock.open_price) }}</span>
+                </div>
+                <div class="data-item">
+                    <span class="data-label">最高价</span>
+                    <span class="data-value">{{ "%.2f"|format(stock.high_price) }}</span>
+                </div>
+                <div class="data-item">
+                    <span class="data-label">最低价</span>
+                    <span class="data-value">{{ "%.2f"|format(stock.low_price) }}</span>
+                </div>
+                <div class="data-item">
+                    <span class="data-label">收盘价</span>
+                    <span class="data-value">{{ "%.2f"|format(stock.close_price) }}</span>
+                </div>
+                <div class="data-item">
+                    <span class="data-label">成交量</span>
+                    <span class="data-value">{{ "%.2f"|format(stock.volume / 10000) }}万手</span>
+                </div>
+                <div class="data-item">
+                    <span class="data-label">成交额</span>
+                    <span class="data-value">{{ "%.2f"|format(stock.amount / 100000000) }}亿</span>
+                </div>
+            </div>
+
+            <!-- 技术指标 -->
+            <div class="section-title">技术指标</div>
+            <div class="indicators">
+                <div class="indicator-item">
+                    <div class="indicator-name">MACD</div>
+                    <div class="indicator-value">{{ stock.indicators.macd.signal }}</div>
+                    <span class="indicator-signal signal-{{ stock.indicators.macd.signal_type }}">{{ stock.indicators.macd.signal_text }}</span>
+                </div>
+                <div class="indicator-item">
+                    <div class="indicator-name">KDJ</div>
+                    <div class="indicator-value">{{ "%.1f"|format(stock.indicators.kdj.k) }}</div>
+                    <span class="indicator-signal signal-{{ stock.indicators.kdj.signal_type }}">{{ stock.indicators.kdj.signal_text }}</span>
+                </div>
+                <div class="indicator-item">
+                    <div class="indicator-name">RSI</div>
+                    <div class="indicator-value">{{ "%.1f"|format(stock.indicators.rsi.rsi6) }}</div>
+                    <span class="indicator-signal signal-{{ stock.indicators.rsi.signal_type }}">{{ stock.indicators.rsi.signal_text }}</span>
+                </div>
+            </div>
+
+            <!-- AI分析 -->
+            {% if stock.ai_analysis %}
+            <div class="ai-summary">
+                <h4>🤖 AI分析</h4>
+                <p><strong>综述：</strong>{{ stock.ai_analysis.summary }}</p>
+                {% if stock.ai_analysis.key_levels %}
+                <p><strong>关键价位：</strong>支撑 {{ stock.ai_analysis.key_levels.support }} / 压力 {{ stock.ai_analysis.key_levels.resistance }}</p>
+                {% endif %}
+            </div>
+
+            <div class="suggestion">
+                💡 操作建议：{{ stock.ai_analysis.suggestion }}
+            </div>
+
+            <div class="risk-warning">
+                ⚠️ 风险提示：{{ stock.ai_analysis.risk_warning }}
+            </div>
+            {% endif %}
+
+            <!-- 相关新闻 -->
+            {% if stock.news and stock.news|length > 0 %}
+            <div class="section-title">相关新闻</div>
+            <div class="news-list">
+                {% for news in stock.news %}
+                <div class="news-item">
+                    <a href="{{ news.url }}" class="news-title" target="_blank">{{ news.title }}</a>
+                    <span class="news-source">{{ news.source }} · {{ news.publish_time }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- 今日开盘 -->
+            {% if stock.today_open %}
+            <div class="section-title">今日开盘</div>
+            <div class="data-grid">
+                <div class="data-item">
+                    <span class="data-label">开盘价</span>
+                    <span class="data-value">{{ "%.2f"|format(stock.today_open.open|default(0, true)) }}</span>
+                </div>
+                <div class="data-item">
+                    <span class="data-label">当前价</span>
+                    <span class="data-value {% if (stock.today_open.change|default(0, true)) >= 0 %}price-up{% else %}price-down{% endif %}">
+                        {{ "%.2f"|format(stock.today_open.current|default(0, true)) }}
+                    </span>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <div class="footer">
+            <p>股票数据分析平台</p>
+            <div class="disclaimer">
+                此为AI自动生成分析，仅供参考，不构成投资建议。股市有风险，投资需谨慎。
+            </div>
+        </div>
+    </div>
+</body>
+</html>
